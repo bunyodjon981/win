@@ -1,0 +1,6 @@
+{
+  "name": "Jonli Fon",
+  "description": "300 ta jonli, animatsiyali va statik fon rasmlar, qor yog'ish effekti, sichqoncha/bosish animatsiyalari, ikonka o'zgartirgich va Windows 7 32-bit .EXE loyihasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

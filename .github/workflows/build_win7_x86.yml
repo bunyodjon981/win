@@ -1,0 +1,50 @@
+name: Build Windows 7 32-bit EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-win7-x86:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile Windows 7 32-bit (x86) executable
+        shell: cmd
+        run: |
+          mkdir dist
+          C:\Windows\Microsoft.NET\Framework\v4.0.30319\csc.exe ^
+            /nologo ^
+            /platform:x86 ^
+            /target:winexe ^
+            /optimize+ ^
+            /win32manifest:windows_app\app.manifest ^
+            /reference:System.dll ^
+            /reference:System.Core.dll ^
+            /reference:System.Drawing.dll ^
+            /reference:System.Windows.Forms.dll ^
+            /out:dist\JonliFon_Win7_32bit.exe ^
+            windows_app\Win32Interop.cs ^
+            windows_app\WallpaperCatalog.cs ^
+            windows_app\IconCustomizer.cs ^
+            windows_app\MainForm.cs
+
+      - name: Verify 32-bit x86 PE header
+        shell: powershell
+        run: |
+          $bytes = [System.IO.File]::ReadAllBytes("dist\JonliFon_Win7_32bit.exe")
+          $peOffset = [BitConverter]::ToInt32($bytes, 0x3C)
+          $machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+          Write-Host ("PE Machine: 0x{0:X4}" -f $machine)
+          if ($machine -ne 0x014C) { throw "Expected x86 (0x014C) binary!" }
+
+      - name: Upload JonliFon_Win7_32bit.exe Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JonliFon-Win7-32bit-EXE
+          path: dist/JonliFon_Win7_32bit.exe
+          if-no-files-found: error
